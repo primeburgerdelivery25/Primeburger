@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prime Burger | Trancoso</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    font-family:'Poppins',sans-serif;
+    margin:0;
+    background:#0D0D0D;
+    color:#fff;
+}
+
+header{
+    padding:30px 20px;
+    text-align:center;
+}
+
+h1{margin:0;}
+.sub{color:#D4A017;}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:20px;
+    padding:20px;
+    max-width:1100px;
+    margin:auto;
+}
+
+.card{
+    background:#151515;
+    padding:20px;
+    border-radius:15px;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.price{
+    color:#D4A017;
+    font-weight:bold;
+    margin:10px 0;
+}
+
+button{
+    background:#C62828;
+    border:none;
+    padding:8px 15px;
+    border-radius:30px;
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{background:#D4A017;}
+
+.cart-btn{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:#D4A017;
+    padding:15px 20px;
+    border-radius:50px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.badge{
+    background:#C62828;
+    padding:4px 8px;
+    border-radius:50%;
+    margin-left:5px;
+}
+
+.cart-panel{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:#111;
+    padding:20px;
+    border-top-left-radius:20px;
+    border-top-right-radius:20px;
+    display:none;
+    max-height:80vh;
+    overflow:auto;
+}
+
+input, select{
+    width:100%;
+    padding:8px;
+    margin:8px 0;
+    border-radius:8px;
+    border:none;
+}
+
+.qty-btn{
+    background:#333;
+    padding:2px 8px;
+    margin:0 5px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Prime Burger 🍔🔥</h1>
+<p class="sub">Delivery em Trancoso - BA</p>
+</header>
+
+<!-- MAIS VENDIDOS -->
+<section style="background:#111;padding:30px 20px;">
+<h2 style="text-align:center;color:#D4A017;">🔥 Mais Vendidos</h2>
+
+<div class="grid">
+
+<div class="card" style="border:2px solid #D4A017;">
+<h3>Prime Egg Bacon ⭐</h3>
+<p style="color:#D4A017;font-weight:bold;">🔥 O mais pedido da casa</p>
+<p>Blend 150g, cheddar, ovo e bacon crocante.</p>
+<div class="price">R$ 29.90</div>
+<button onclick="addItem('Prime Egg Bacon',29.90)">Adicionar</button>
+</div>
+
+<div class="card" style="border:2px solid #C62828;">
+<h3>Prime Tantor 🔥</h3>
+<p style="color:#C62828;font-weight:bold;">✨ O mais diferente de Trancoso</p>
+<p>Carne do sol + banana frita + queijo coalho.</p>
+<div class="price">R$ 32.90</div>
+<button onclick="addItem('Prime Tantor',32.90)">Adicionar</button>
+</div>
+
+</div>
+</section>
+
+<!-- TODOS OS BURGERS -->
+<section class="grid">
+
+<div class="card">
+<h3>Prime Duplo Crunch</h3>
+<p>300g de blend + cheddar duplo + Doritos.</p>
+<div class="price">R$ 38.90</div>
+<button onclick="addItem('Prime Duplo Crunch',38.90)">Adicionar</button>
+</div>
+
+</section>
+
+<!-- BOTÃO CARRINHO -->
+<div class="cart-btn" onclick="toggleCart()">
+🛒 Carrinho <span class="badge" id="badge">0</span>
+</div>
+
+<!-- PAINEL CARRINHO -->
+<div class="cart-panel" id="cartPanel">
+<h2>Seu Pedido</h2>
+<div id="lista"></div>
+
+<label>Nome:</label>
+<input type="text" id="nome">
+
+<label>Endereço:</label>
+<input type="text" id="endereco">
+
+<label>Distância:</label>
+<select id="distancia" onchange="calcularTotal()">
+<option value="0">Até 3km - Frete Grátis</option>
+<option value="5">Acima de 3km + R$5</option>
+</select>
+
+<label>Cupom:</label>
+<input type="text" id="cupom" placeholder="Digite PRIME10" onkeyup="calcularTotal()">
+
+<label>Pagamento:</label>
+<select id="pagamento">
+<option>Pix</option>
+<option>Cartão na entrega</option>
+<option>Dinheiro</option>
+</select>
+
+<h3>Total: R$ <span id="total">0.00</span></h3>
+
+<button style="width:100%" onclick="enviarPedido()">Finalizar Pedido</button>
+</div>
+
+<script>
+let carrinho=[];
+
+function addItem(nome,preco){
+let item=carrinho.find(i=>i.nome===nome);
+if(item){item.qtd++;}
+else{carrinho.push({nome,preco,qtd:1});}
+atualizar();
+}
+
+function atualizar(){
+let html="";
+let subtotal=0;
+let totalItens=0;
+
+carrinho.forEach(item=>{
+let totalItem=item.preco*item.qtd;
+subtotal+=totalItem;
+totalItens+=item.qtd;
+
+html+=`
+<p>
+${item.nome} 
+<button class="qty-btn" onclick="diminuir('${item.nome}')">-</button>
+${item.qtd}
+<button class="qty-btn" onclick="aumentar('${item.nome}')">+</button>
+- R$ ${totalItem.toFixed(2)}
+</p>`;
+});
+
+document.getElementById("lista").innerHTML=html;
+document.getElementById("badge").innerText=totalItens;
+calcularTotal();
+}
+
+function aumentar(nome){
+carrinho.find(i=>i.nome===nome).qtd++;
+atualizar();
+}
+
+function diminuir(nome){
+let item=carrinho.find(i=>i.nome===nome);
+item.qtd--;
+if(item.qtd<=0){
+carrinho=carrinho.filter(i=>i.nome!==nome);
+}
+atualizar();
+}
+
+function calcularTotal(){
+let subtotal=0;
+carrinho.forEach(item=>subtotal+=item.preco*item.qtd);
+
+let taxa=parseFloat(document.getElementById("distancia").value);
+let desconto=0;
+
+if(document.getElementById("cupom").value==="PRIME10"){
+desconto=subtotal*0.10;
+}
+
+let total=subtotal+taxa-desconto;
+document.getElementById("total").innerText=total.toFixed(2);
+}
+
+function toggleCart(){
+let panel=document.getElementById("cartPanel");
+panel.style.display=panel.style.display==="block"?"none":"block";
+}
+
+function enviarPedido(){
+
+if(carrinho.length===0){alert("Carrinho vazio!");return;}
+
+let nome=document.getElementById("nome").value;
+let endereco=document.getElementById("endereco").value;
+let pagamento=document.getElementById("pagamento").value;
+let total=document.getElementById("total").innerText;
+
+let mensagem="*Prime Burger - Pedido*%0A%0A";
+
+carrinho.forEach(item=>{
+mensagem+=`- ${item.nome} x${item.qtd}%0A`;
+});
+
+mensagem+=`%0ATotal: R$ ${total}`;
+mensagem+=`%0ACliente: ${nome}`;
+mensagem+=`%0AEndereço: ${endereco}`;
+mensagem+=`%0APagamento: ${pagamento}`;
+
+window.open(`https://wa.me/5573999539221?text=${mensagem}`);
+}
+</script>
+
+</body>
+</html>
